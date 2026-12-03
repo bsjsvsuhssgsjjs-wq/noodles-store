@@ -20,7 +20,7 @@ main{max-width:900px;margin:auto;padding:22px 16px}
 .price{margin:7px 0 12px;color:#76543f;font-weight:bold}
 button{cursor:pointer}
 .add{border:0;border-radius:11px;padding:11px;width:100%;background:#654936;color:white;font-size:15px}
-.cart{margin-top:20px;background:white;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none;scroll-margin-top:100px}
+.cart{margin-top:20px;background:white;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none;scroll-margin-top:90px}
 .cart h2{margin-top:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #eee}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -28,6 +28,8 @@ button{cursor:pointer}
 .remove{border:0;background:#f8e8e5;color:#a33;border-radius:8px;padding:7px}
 .total{font-weight:bold;font-size:20px;margin:18px 0;color:#654936}
 .empty{text-align:center;color:#8a7768;padding:20px}
+.whatsapp{background:#25D366;margin-top:10px}
+.clear{background:#987b68;margin-top:10px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -48,7 +50,12 @@ button{cursor:pointer}
 <h2>🛒 سلة المشتريات</h2>
 <div id="items"></div>
 <div class="total">المجموع: <span id="total">0.00</span> ريال</div>
-<button class="add" id="clearCart" style="background:#987b68">
+
+<button class="add whatsapp" id="sendOrder">
+📲 إرسال الطلب عبر واتساب
+</button>
+
+<button class="add clear" id="clearCart">
 إفراغ السلة
 </button>
 </div>
@@ -60,8 +67,8 @@ const products=[
 ["V60 كولومبي",8,"☕"],
 ["اندومي",1.5,"🍜"],
 ["فشار البطل بالزبدة",1,"🍿"],
-["بطاطس خل وملح البطل",.5,"🥔"],
-["جيلاتين يابس",.5,"🪱"],
+["بطاطس خل وملح البطل",0.5,"🥔"],
+["جيلاتين يابس",0.5,"🪱"],
 ["كندر ماكس",2,"🍫"],
 ["حليب شوكولاته",1,"🥛"],
 ["سبرايت",1,"🥤"],
@@ -73,7 +80,6 @@ let cart={};
 
 const productsBox=document.getElementById("products");
 const cartBox=document.getElementById("cart");
-const cartToggle=document.getElementById("cartToggle");
 
 productsBox.innerHTML=products.map((p,i)=>`
 <div class="card">
@@ -84,36 +90,27 @@ productsBox.innerHTML=products.map((p,i)=>`
 </div>
 `).join("");
 
-productsBox.addEventListener("click",e=>{
-const button=e.target.closest("[data-add]");
-if(!button)return;
-const i=Number(button.dataset.add);
-cart[i]=(cart[i]||0)+1;
-draw();
-cartBox.style.display="block";
-cartBox.scrollIntoView({behavior:"smooth",block:"start"});
-});
-
 function draw(){
-let count=0,total=0;
-let html="";
+let count=0,total=0,html="";
 
 Object.keys(cart).forEach(key=>{
 const i=Number(key);
-const quantity=cart[i];
+const q=cart[i];
 const p=products[i];
-count+=quantity;
-total+=p[1]*quantity;
+const sum=p[1]*q;
+count+=q;
+total+=sum;
 
 html+=`
 <div class="row">
 <div>
 <strong>${p[0]}</strong>
 <div>${p[1].toFixed(2)} ريال للواحد</div>
+<div>الإجمالي: ${sum.toFixed(2)} ريال</div>
 </div>
 <div class="controls">
 <button class="small" data-minus="${i}">−</button>
-<strong>${quantity}</strong>
+<strong>${q}</strong>
 <button class="small" data-plus="${i}">+</button>
 <button class="remove" data-remove="${i}">حذف</button>
 </div>
@@ -122,12 +119,20 @@ html+=`
 
 document.getElementById("items").innerHTML=
 html||'<div class="empty">السلة فارغة 🛒</div>';
-  <button class="add" id="sendOrder" style="margin-top:10px;background:#25D366">
-📲 إرسال الطلب عبر واتساب
-</button> 
+
 document.getElementById("count").textContent=count;
 document.getElementById("total").textContent=total.toFixed(2);
 }
+
+productsBox.addEventListener("click",e=>{
+const b=e.target.closest("[data-add]");
+if(!b)return;
+const i=Number(b.dataset.add);
+cart[i]=(cart[i]||0)+1;
+draw();
+cartBox.style.display="block";
+cartBox.scrollIntoView({behavior:"smooth",block:"start"});
+});
 
 cartBox.addEventListener("click",e=>{
 const b=e.target.closest("button");
@@ -153,13 +158,12 @@ else return;
 draw();
 });
 
-cartToggle.addEventListener("click",()=>{
+document.getElementById("cartToggle").addEventListener("click",()=>{
 const opening=cartBox.style.display!=="block";
 cartBox.style.display=opening?"block":"none";
-if(opening){
-cartBox.scrollIntoView({behavior:"smooth",block:"start"});
-}
+if(opening)cartBox.scrollIntoView({behavior:"smooth",block:"start"});
 });
+
 document.getElementById("sendOrder").addEventListener("click",()=>{
 if(Object.keys(cart).length===0){
 alert("السلة فارغة!");
@@ -174,18 +178,18 @@ const p=products[Number(key)];
 const q=cart[key];
 const sum=p[1]*q;
 total+=sum;
-
 message+=`${p[0]} × ${q} = ${sum.toFixed(2)} ريال\n`;
 });
 
 message+=`\n💰 الإجمالي: ${total.toFixed(2)} ريال`;
-message+="\n\nشكراً لطلبكم 🌷";
+message+="\nشكراً لطلبكم 🌷";
 
 window.open(
 "https://wa.me/966576754034?text="+encodeURIComponent(message),
 "_blank"
 );
 });
+
 draw();
 </script>
 </body>
