@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,59 +6,160 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>بسطه متواضعه</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#faf7f2;color:#3d3028;font-family:Arial,Tahoma,sans-serif}
-header{background:#fff;padding:18px;text-align:center;border-bottom:1px solid #eadfd5;position:sticky;top:0}
-h1{margin:0;color:#654936} .sub{color:#8a7768;margin-top:7px}
+header{background:#fff;padding:18px;text-align:center;border-bottom:1px solid #eadfd5;position:sticky;top:0;z-index:5}
+h1{margin:0;color:#654936}
+.sub{color:#8a7768;margin-top:7px}
 main{max-width:900px;margin:auto;padding:22px 16px}
+.cart-button{margin:15px 0;background:#654936;color:white;border:0;border-radius:12px;padding:13px;width:100%;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.card{background:#fff;border:1px solid #eadfd5;border-radius:18px;padding:15px;box-shadow:0 5px 16px #0000000b}
+.card{background:white;border:1px solid #eadfd5;border-radius:18px;padding:15px;box-shadow:0 5px 16px #0000000b}
 .pic{height:85px;border-radius:14px;background:#f4ede6;display:flex;align-items:center;justify-content:center;font-size:38px}
-.name{font-weight:bold;margin-top:12px}.price{margin:7px 0 12px;color:#76543f;font-weight:bold}
-button{border:0;border-radius:11px;padding:11px;width:100%;background:#654936;color:#fff;font-size:15px}
-.cart{margin-top:20px;background:#fff;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none}
-.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
-.total{font-weight:bold;font-size:18px;margin:14px 0}
-input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ddd0c6;border-radius:10px}
+.name{font-weight:bold;margin-top:12px}
+.price{margin:7px 0 12px;color:#76543f;font-weight:bold}
+button{cursor:pointer}
+.add{border:0;border-radius:11px;padding:11px;width:100%;background:#654936;color:white;font-size:15px}
+.cart{margin-top:20px;background:white;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none}
+.cart h2{margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #eee}
+.controls{display:flex;align-items:center;gap:8px}
+.small{border:0;border-radius:8px;padding:6px 11px;background:#eee;color:#654936;font-size:17px}
+.remove{border:0;background:#f8e8e5;color:#a33;border-radius:8px;padding:7px}
+.total{font-weight:bold;font-size:18px;margin:18px 0}
+.empty{text-align:center;color:#8a7768;padding:20px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<header><h1>بسطه متواضعه</h1><div class="sub">طلباتكم على الواتساب 📱 0576754034</div></header>
+<header>
+<h1>بسطه متواضعه</h1>
+<div class="sub">أهلاً بكم في متجرنا 🌷</div>
+</header>
+
 <main>
+<button class="cart-button" id="cartToggle">
+🛒 سلة المشتريات (<span id="count">0</span>)
+</button>
+
 <div class="grid" id="products"></div>
+
 <div class="cart" id="cart">
-<h2>🛒 السلة</h2><div id="items"></div>
+<h2>🛒 سلة المشتريات</h2>
+<div id="items"></div>
 <div class="total">المجموع: <span id="total">0.00</span> ريال</div>
-<input id="name" placeholder="الاسم">
-<input id="phone" placeholder="رقم الجوال">
-<input id="note" placeholder="ملاحظات (اختياري)">
-<button onclick="order()">إرسال الطلب عبر واتساب</button>
+<button class="add" id="clearCart" style="background:#987b68">
+إفراغ السلة
+</button>
+<p style="color:#8a7768;font-size:13px">
+سيتم تفعيل تأكيد الطلب واستقباله في لوحة المتجر بعد ربط نظام الطلبات.
+</p>
 </div>
 </main>
+
 <script>
-const p=[
-["V60 إثيوبي",9,"☕"],["V60 كولومبي",8,"☕"],["اندومي",1.5,"🍜"],
-["فشار البطل بالزبدة",1,"🍿"],["بطاطس خل وملح البطل",.5,"🥔"],
-["جيلاتين يابس",.5,"🪱"],["كندر ماكس",2,"🍫"],["حليب شوكولاته",1,"🥛"],
-["سبرايت",1,"🥤"],["علك نوفا",1,"🍬"],["نودلز بولداك الكوري",6,"🍜"]
+const products=[
+["V60 إثيوبي",9,"☕"],
+["V60 كولومبي",8,"☕"],
+["اندومي",1.5,"🍜"],
+["فشار البطل بالزبدة",1,"🍿"],
+["بطاطس خل وملح البطل",.5,"🥔"],
+["جيلاتين يابس",.5,"🪱"],
+["كندر ماكس",2,"🍫"],
+["حليب شوكولاته",1,"🥛"],
+["سبرايت",1,"🥤"],
+["علك نوفا",1,"🍬"],
+["نودلز بولداك الكوري",6,"🍜"]
 ];
-let cart=[];
-document.getElementById("products").innerHTML=p.map((x,i)=>`<div class="card"><div class="pic">${x[2]}</div><div class="name">${x[0]}</div><div class="price">${x[1].toFixed(2)} ريال</div><button onclick="add(${i})">أضف للسلة</button></div>`).join("");
-function add(i){cart.push(p[i]);draw();document.getElementById("cart").style.display="block"}
+
+let cart={};
+
+const productsBox=document.getElementById("products");
+const cartBox=document.getElementById("cart");
+
+productsBox.innerHTML=products.map((p,i)=>`
+<div class="card">
+<div class="pic">${p[2]}</div>
+<div class="name">${p[0]}</div>
+<div class="price">${p[1].toFixed(2)} ريال</div>
+<button class="add" data-add="${i}">أضف للسلة</button>
+</div>
+`).join("");
+
+productsBox.addEventListener("click",e=>{
+const button=e.target.closest("[data-add]");
+if(!button)return;
+const i=Number(button.dataset.add);
+cart[i]=(cart[i]||0)+1;
+draw();
+cartBox.style.display="block";
+});
+
 function draw(){
-let t=0;document.getElementById("items").innerHTML=cart.map((x,i)=>{t+=x[1];return `<div class="row"><span>${x[0]}</span><span>${x[1].toFixed(2)} ريال <button style="width:auto;padding:3px 7px;background:#eee;color:#555" onclick="removeItem(${i})">×</button></span></div>`}).join("");
-document.getElementById("total").textContent=t.toFixed(2);
+let count=0,total=0;
+let html="";
+
+Object.keys(cart).forEach(key=>{
+const i=Number(key);
+const quantity=cart[i];
+const p=products[i];
+count+=quantity;
+total+=p[1]*quantity;
+
+html+=`
+<div class="row">
+<div>
+<strong>${p[0]}</strong>
+<div>${p[1].toFixed(2)} ريال للواحد</div>
+</div>
+<div class="controls">
+<button class="small" data-minus="${i}">−</button>
+<strong>${quantity}</strong>
+<button class="small" data-plus="${i}">+</button>
+<button class="remove" data-remove="${i}">×</button>
+</div>
+</div>`;
+});
+
+document.getElementById("items").innerHTML=
+html||'<div class="empty">السلة فارغة 🛒</div>';
+
+document.getElementById("count").textContent=count;
+document.getElementById("total").textContent=total.toFixed(2);
 }
-function removeItem(i){cart.splice(i,1);draw();if(!cart.length)document.getElementById("cart").style.display="none"}
-function order(){
-if(!cart.length)return alert("السلة فارغة");
-let n=document.getElementById("name").value.trim(),ph=document.getElementById("phone").value.trim();
-if(!n||!ph)return alert("اكتبي الاسم ورقم الجوال");
-let t=cart.reduce((a,x)=>a+x[1],0),s="طلب من بسطه متواضعه%0A%0A";
-cart.forEach(x=>s+=`• ${x[0]} - ${x[1].toFixed(2)} ريال%0A`);
-s+=`%0Aالمجموع: ${t.toFixed(2)} ريال%0Aالاسم: ${n}%0Aالجوال: ${ph}%0Aالملاحظات: ${document.getElementById("note").value||"لا يوجد"}`;
-location.href="https://wa.me/966576754034?text="+s;
+
+cartBox.addEventListener("click",e=>{
+const b=e.target.closest("button");
+if(!b)return;
+
+if(b.dataset.plus!==undefined){
+const i=Number(b.dataset.plus);
+cart[i]++;
 }
+else if(b.dataset.minus!==undefined){
+const i=Number(b.dataset.minus);
+cart[i]--;
+if(cart[i]<=0)delete cart[i];
+}
+else if(b.dataset.remove!==undefined){
+delete cart[Number(b.dataset.remove)];
+}
+else return;
+
+draw();
+});
+
+document.getElementById("cartToggle").addEventListener("click",()=>{
+cartBox.style.display=
+cartBox.style.display==="block"?"none":"block";
+});
+
+document.getElementById("clearCart").addEventListener("click",()=>{
+cart={};
+draw();
+});
+
+draw();
 </script>
 </body>
 </html>
