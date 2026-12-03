@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بسطه متواضعه</title>
+<style>
+body{margin:0;background:#faf7f2;color:#3d3028;font-family:Arial,Tahoma,sans-serif}
+header{background:#fff;padding:18px;text-align:center;border-bottom:1px solid #eadfd5;position:sticky;top:0}
+h1{margin:0;color:#654936} .sub{color:#8a7768;margin-top:7px}
+main{max-width:900px;margin:auto;padding:22px 16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:#fff;border:1px solid #eadfd5;border-radius:18px;padding:15px;box-shadow:0 5px 16px #0000000b}
+.pic{height:85px;border-radius:14px;background:#f4ede6;display:flex;align-items:center;justify-content:center;font-size:38px}
+.name{font-weight:bold;margin-top:12px}.price{margin:7px 0 12px;color:#76543f;font-weight:bold}
+button{border:0;border-radius:11px;padding:11px;width:100%;background:#654936;color:#fff;font-size:15px}
+.cart{margin-top:20px;background:#fff;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
+.total{font-weight:bold;font-size:18px;margin:14px 0}
+input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ddd0c6;border-radius:10px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>بسطه متواضعه</h1><div class="sub">طلباتكم على الواتساب 📱 0576754034</div></header>
+<main>
+<div class="grid" id="products"></div>
+<div class="cart" id="cart">
+<h2>🛒 السلة</h2><div id="items"></div>
+<div class="total">المجموع: <span id="total">0.00</span> ريال</div>
+<input id="name" placeholder="الاسم">
+<input id="phone" placeholder="رقم الجوال">
+<input id="note" placeholder="ملاحظات (اختياري)">
+<button onclick="order()">إرسال الطلب عبر واتساب</button>
+</div>
+</main>
+<script>
+const p=[
+["V60 إثيوبي",9,"☕"],["V60 كولومبي",8,"☕"],["اندومي",1.5,"🍜"],
+["فشار البطل بالزبدة",1,"🍿"],["بطاطس خل وملح البطل",.5,"🥔"],
+["جيلاتين يابس",.5,"🪱"],["كندر ماكس",2,"🍫"],["حليب شوكولاته",1,"🥛"],
+["سبرايت",1,"🥤"],["علك نوفا",1,"🍬"],["نودلز بولداك الكوري",6,"🍜"]
+];
+let cart=[];
+document.getElementById("products").innerHTML=p.map((x,i)=>`<div class="card"><div class="pic">${x[2]}</div><div class="name">${x[0]}</div><div class="price">${x[1].toFixed(2)} ريال</div><button onclick="add(${i})">أضف للسلة</button></div>`).join("");
+function add(i){cart.push(p[i]);draw();document.getElementById("cart").style.display="block"}
+function draw(){
+let t=0;document.getElementById("items").innerHTML=cart.map((x,i)=>{t+=x[1];return `<div class="row"><span>${x[0]}</span><span>${x[1].toFixed(2)} ريال <button style="width:auto;padding:3px 7px;background:#eee;color:#555" onclick="removeItem(${i})">×</button></span></div>`}).join("");
+document.getElementById("total").textContent=t.toFixed(2);
+}
+function removeItem(i){cart.splice(i,1);draw();if(!cart.length)document.getElementById("cart").style.display="none"}
+function order(){
+if(!cart.length)return alert("السلة فارغة");
+let n=document.getElementById("name").value.trim(),ph=document.getElementById("phone").value.trim();
+if(!n||!ph)return alert("اكتبي الاسم ورقم الجوال");
+let t=cart.reduce((a,x)=>a+x[1],0),s="طلب من بسطه متواضعه%0A%0A";
+cart.forEach(x=>s+=`• ${x[0]} - ${x[1].toFixed(2)} ريال%0A`);
+s+=`%0Aالمجموع: ${t.toFixed(2)} ريال%0Aالاسم: ${n}%0Aالجوال: ${ph}%0Aالملاحظات: ${document.getElementById("note").value||"لا يوجد"}`;
+location.href="https://wa.me/966576754034?text="+s;
+}
+</script>
+</body>
+</html>
