@@ -20,13 +20,13 @@ main{max-width:900px;margin:auto;padding:22px 16px}
 .price{margin:7px 0 12px;color:#76543f;font-weight:bold}
 button{cursor:pointer}
 .add{border:0;border-radius:11px;padding:11px;width:100%;background:#654936;color:white;font-size:15px}
-.cart{margin-top:20px;background:white;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none}
+.cart{margin-top:20px;background:white;border:1px solid #eadfd5;border-radius:18px;padding:17px;display:none;scroll-margin-top:100px}
 .cart h2{margin-top:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #eee}
-.controls{display:flex;align-items:center;gap:8px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .small{border:0;border-radius:8px;padding:6px 11px;background:#eee;color:#654936;font-size:17px}
 .remove{border:0;background:#f8e8e5;color:#a33;border-radius:8px;padding:7px}
-.total{font-weight:bold;font-size:18px;margin:18px 0}
+.total{font-weight:bold;font-size:20px;margin:18px 0;color:#654936}
 .empty{text-align:center;color:#8a7768;padding:20px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -51,9 +51,6 @@ button{cursor:pointer}
 <button class="add" id="clearCart" style="background:#987b68">
 إفراغ السلة
 </button>
-<p style="color:#8a7768;font-size:13px">
-سيتم تفعيل تأكيد الطلب واستقباله في لوحة المتجر بعد ربط نظام الطلبات.
-</p>
 </div>
 </main>
 
@@ -76,6 +73,7 @@ let cart={};
 
 const productsBox=document.getElementById("products");
 const cartBox=document.getElementById("cart");
+const cartToggle=document.getElementById("cartToggle");
 
 productsBox.innerHTML=products.map((p,i)=>`
 <div class="card">
@@ -93,6 +91,7 @@ const i=Number(button.dataset.add);
 cart[i]=(cart[i]||0)+1;
 draw();
 cartBox.style.display="block";
+cartBox.scrollIntoView({behavior:"smooth",block:"start"});
 });
 
 function draw(){
@@ -116,7 +115,7 @@ html+=`
 <button class="small" data-minus="${i}">−</button>
 <strong>${quantity}</strong>
 <button class="small" data-plus="${i}">+</button>
-<button class="remove" data-remove="${i}">×</button>
+<button class="remove" data-remove="${i}">حذف</button>
 </div>
 </div>`;
 });
@@ -144,19 +143,20 @@ if(cart[i]<=0)delete cart[i];
 else if(b.dataset.remove!==undefined){
 delete cart[Number(b.dataset.remove)];
 }
+else if(b.id==="clearCart"){
+cart={};
+}
 else return;
 
 draw();
 });
 
-document.getElementById("cartToggle").addEventListener("click",()=>{
-cartBox.style.display=
-cartBox.style.display==="block"?"none":"block";
-});
-
-document.getElementById("clearCart").addEventListener("click",()=>{
-cart={};
-draw();
+cartToggle.addEventListener("click",()=>{
+const opening=cartBox.style.display!=="block";
+cartBox.style.display=opening?"block":"none";
+if(opening){
+cartBox.scrollIntoView({behavior:"smooth",block:"start"});
+}
 });
 
 draw();
